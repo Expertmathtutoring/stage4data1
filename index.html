@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Stage 4 Data Fun Learning Game</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #e3f5ff; margin: 0; text-align: center;}
+  h1 { color: #237cb7; margin: 30px 0 10px 0; }
+  .dataGauge {
+    width: 240px; height: 30px; margin: 16px auto 20px auto; display: flex; border-radius: 18px;
+    border: 2px solid #237cb7; overflow: hidden;
+    box-shadow: 0 2px 7px #4adfd540;
+  }
+  .gaugeFill {
+    height: 100%; transition: width .5s; background: linear-gradient(90deg, #237cb7 20%, #59c4ea 80%);
+  }
+  .gaugeLabel { position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: flex; justify-content: center; align-items: center; color: #fff;font-weight: bold;}
+  .questionBox { max-width: 430px; margin: 0 auto 18px auto; background: #f5fdff; border-radius: 12px;
+    box-shadow: 0 2px 8px #237cb738; padding: 18px 18px 16px 18px;}
+  .question { font-size: 1.19em; margin-bottom: 13px; font-weight: bold;}
+  .optionsArea { margin-bottom: 14px; }
+  .optionBtn {
+    display: inline-block; background: #aed5ee; border: 2px solid #237cb7; border-radius: 8px;
+    color: #1c4074; font-size: 1.09em; font-weight: 500; margin: 6px 12px; padding: 6px 20px; cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+  .optionBtn:hover { background: #59c4ea; border-color: #59c4ea; }
+  .correct { border-color: #33be47 !important; background: #b5f3d3 !important;}
+  .incorrect { border-color: #e25336 !important; background: #fcd3c8 !important;}
+  #feedback { font-size: 1.13em; margin: 9px 0; font-weight: bold;}
+  #celebrate {font-size: 1.25em; color:#fbc02d; margin-top:18px;}
+  button { margin: 13px 6px 0 6px; padding: 7px 24px; font-size: 1.07em; background: #237cb7; color: #fff; border: none; border-radius: 6px; cursor: pointer;}
+  button:hover { background: #1c4074;}
+  @media (max-width:600px) {
+    .dataGauge { width: 90vw; }
+    .questionBox { max-width: 96vw; padding: 8px 4vw 12px 4vw;}
+    .optionBtn { font-size: .97em; padding: 6px 12px;}
+  }
+</style>
+</head>
+<body>
+
+<h1>Stage 4 Data Fun Game</h1>
+<div class="dataGauge"><div class="gaugeFill" id="gauge"></div></div>
+<div class="questionBox" id="questionBox"></div>
+<div id="feedback"></div>
+<div id="celebrate"></div>
+<button id="restartBtn">Restart</button>
+
+<script>
+// Stage 4 Data multiple-choice Qs
+const questions = [
+  // Types of Data
+  {
+    q: "What sort of data is the number of siblings students have?",
+    options: ["Categorical", "Numerical (Discrete)", "Numerical (Continuous)", "Ordinal"],
+    correct: 1
+  },
+  {
+    q: "Which of these is categorical data?",
+    options: ["Height (cm)", "Eye colour", "Test score/20", "Distance (m)"],
+    correct: 1
+  },
+  {
+    q: "Which is an example of continuous numerical data?",
+    options: ["Year level", "Favourite food", "Mass (kg)", "Number of pets"],
+    correct: 2
+  },
+  // Graphs
+  {
+    q: "Which graph would most likely be used for categorical data?",
+    options: ["Histogram", "Bar graph", "Line graph", "Scatter plot"],
+    correct: 1
+  },
+  {
+    q: "What type of graph shows two numerical variables together?",
+    options: ["Pie chart", "Dot plot", "Scatter plot", "Bar graph"],
+    correct: 2
+  },
+  // Mean/median/mode/range
+  {
+    q: "Find the mean of: 3, 8, 7, 2.",
+    options: ["5", "4", "6.25", "6"],
+    correct: 2
+  },
+  {
+    q: "Which value is the median of: 2, 7, 9, 12, 16?",
+    options: ["9","12","7","2"],
+    correct: 0
+  },
+  {
+    q: "Find the mode in this data: 5, 7, 8, 8, 10.",
+    options: ["8","7","10","5"],
+    correct: 0
+  },
+  {
+    q: "What is the range of: 4, 11, 6, 15?",
+    options: ["11","9","4","15"],
+    correct: 1
+  },
+  // Data interpretation
+  {
+    q: "If a bar graph shows shoes sizes & their frequency, what is the mode?",
+    options: [
+      "The shoe size with highest frequency",
+      "The largest shoe size",
+      "Total of all shoe sizes",
+      "A type of graph"
+    ],
+    correct: 0
+  },
+  {
+    q: "In a survey, year 7 students record favourite sport. Which type of data?",
+    options: ["Continuous", "Categorical", "Discrete numerical", "Ordinal"],
+    correct: 1
+  }
+];
+
+let progress = 0, score = 0;
+let order = [];
+
+function shuffleOrder() {
+  order = [];
+  for (let i = 0; i < questions.length; i++) order.push(i);
+  for (let i = order.length - 1; i > 0; i--) {
+    let j = Math.floor(Math.random() * (i+1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+}
+
+function renderGauge() {
+  let pct = Math.round((progress / questions.length) * 100);
+  document.getElementById('gauge').style.width = pct + "%";
+}
+
+function renderQuestion() {
+  renderGauge();
+  const box = document.getElementById('questionBox');
+  box.innerHTML = '';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('celebrate').textContent = '';
+
+  if (progress >= questions.length) {
+    box.innerHTML = '';
+    document.getElementById('gauge').style.width = "100%";
+    document.getElementById('celebrate').innerHTML = 
+      `🎉 <b>Game complete!</b> <br>Correct answers: <b>${score}/${questions.length}</b> <br>Click Restart to play again.` ;
+    return;
+  }
+
+  const qObj = questions[order[progress]];
+  const qDiv = document.createElement('div');
+  qDiv.className = 'question';
+  qDiv.innerText = qObj.q;
+  box.appendChild(qDiv);
+
+  const opts = document.createElement('div');
+  opts.className = 'optionsArea';
+
+  qObj.options.forEach((opt,i) => {
+    const btn = document.createElement('button');
+    btn.className = 'optionBtn';
+    btn.innerText = opt;
+    btn.onclick = () => processAnswer(i, btn);
+    opts.appendChild(btn);
+  });
+  box.appendChild(opts);
+}
+
+function processAnswer(idx, btn) {
+  const qObj = questions[order[progress]];
+  let buttons = Array.from(document.querySelectorAll('.optionBtn'));
+  if(idx === qObj.correct) {
+    btn.classList.add('correct');
+    document.getElementById('feedback').textContent = '✅ Correct!';
+    score++;
+  } else {
+    btn.classList.add('incorrect');
+    document.getElementById('feedback').textContent = '❌ Incorrect!';
+    buttons[qObj.correct].classList.add('correct');
+  }
+  buttons.forEach(b => b.disabled = true);
+  setTimeout(()=>{
+    progress++;
+    renderQuestion();
+  }, 1000);
+}
+
+document.getElementById('restartBtn').onclick = () => {
+  progress = 0; score = 0;
+  shuffleOrder();
+  renderQuestion();
+  document.getElementById('celebrate').textContent = '';
+};
+
+window.onload = () => {
+  shuffleOrder();
+  progress = 0; score = 0;
+  renderQuestion();
+};
+</script>
+</body>
+</html>
